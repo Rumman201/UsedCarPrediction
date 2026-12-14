@@ -1,0 +1,152 @@
+{
+  "model_name": "lightgbm",
+  "best_params": {
+    "regressor__model__colsample_bytree": 0.7,
+    "regressor__model__learning_rate": 0.04376696541566469,
+    "regressor__model__n_estimators": 600,
+    "regressor__model__num_leaves": 63,
+    "regressor__model__reg_lambda": 3.063462210622083,
+    "regressor__model__subsample": 0.85
+  },
+  "holdout_metrics": {
+    "MAE_lakh": 1.1203967609423608,
+    "RMSE_lakh": 3.179282624697339,
+    "MAPE_pct": 14.211638461804164,
+    "R2": 0.9179374579421813
+  },
+  "train_metrics": {
+    "MAE_lakh": 0.3683047078854338,
+    "RMSE_lakh": 1.088157194880041,
+    "MAPE_pct": 4.0077670291908865,
+    "R2": 0.9905766384311513
+  },
+  "cv_comparison": [
+    {
+      "model": "stacking",
+      "MAE_lakh": 1.173866549399571,
+      "RMSE_lakh": 3.510209285744943,
+      "MAPE_pct": 11.60542336654692,
+      "R2": 0.9019407424569006
+    },
+    {
+      "model": "lightgbm",
+      "MAE_lakh": 1.1859847787739874,
+      "RMSE_lakh": 3.6373355289862643,
+      "MAPE_pct": 11.737342553885261,
+      "R2": 0.8947094707599469
+    },
+    {
+      "model": "extra_trees",
+      "MAE_lakh": 1.2377716792980513,
+      "RMSE_lakh": 3.659120809431025,
+      "MAPE_pct": 12.673013690250976,
+      "R2": 0.8934444497974288
+    },
+    {
+      "model": "hist_gradient_boosting",
+      "MAE_lakh": 1.2379585114167193,
+      "RMSE_lakh": 3.754932413355059,
+      "MAPE_pct": 12.123401559918895,
+      "R2": 0.8877912232595774
+    },
+    {
+      "model": "random_forest",
+      "MAE_lakh": 1.3391435380105896,
+      "RMSE_lakh": 4.01915966831652,
+      "MAPE_pct": 13.239693496419344,
+      "R2": 0.8714437787256046
+    },
+    {
+      "model": "ridge",
+      "MAE_lakh": 1.7141800298388374,
+      "RMSE_lakh": 8.422512977771277,
+      "MAPE_pct": 16.380538907413346,
+      "R2": 0.43544539163788176
+    },
+    {
+      "model": "elasticnet",
+      "MAE_lakh": 5.285538204323604,
+      "RMSE_lakh": 10.836146952675996,
+      "MAPE_pct": 63.612823413905495,
+      "R2": 0.06551496438705762
+    }
+  ],
+  "feature_importance": [
+    {
+      "feature": "km_per_year_log",
+      "importance": 4168.0
+    },
+    {
+      "feature": "kilometers_driven_log",
+      "importance": 3678.0
+    },
+    {
+      "feature": "km_per_owner_log",
+      "importance": 3159.0
+    },
+    {
+      "feature": "mileage_log",
+      "importance": 2667.0
+    },
+    {
+      "feature": "power_log",
+      "importance": 2583.0
+    },
+    {
+      "feature": "power_per_engine_litre",
+      "importance": 2497.0
+    },
+    {
+      "feature": "car_age",
+      "importance": 2482.0
+    },
+    {
+      "feature": "new_price_log",
+      "importance": 2011.0
+    },
+    {
+      "feature": "freq_car_model",
+      "importance": 1971.0
+    },
+    {
+      "feature": "te_car_name",
+      "importance": 1691.0
+    },
+    {
+      "feature": "engine_per_seat",
+      "importance": 1463.0
+    },
+    {
+      "feature": "te_location",
+      "importance": 1249.0
+    },
+    {
+      "feature": "freq_location",
+      "importance": 1182.0
+    },
+    {
+      "feature": "engine_log",
+      "importance": 1172.0
+    },
+    {
+      "feature": "freq_car_make",
+      "importance": 786.0
+    }
+  ],
+  "tuned_scores_log_mae": {
+    "stacking": 1.1738364133136527,
+    "lightgbm": 1.159619791601345
+  },
+  "conformal_q80_log": 0.17480244443493403,
+  "interval_level": 0.8,
+  "oof_metrics": {
+    "MAE_lakh": 1.1621129991393004,
+    "RMSE_lakh": 3.6357230647845773,
+    "MAPE_pct": 12.063376940384861,
+    "R2": 0.8943869553102483
+  },
+  "n_rows": 6018,
+  "trained_at": "2026-12-14T07:58:42.488283+00:00",
+  "package_version": "1.1.0",
+  "versioned_path": "H:\\Projects\\UsedCarPrediction\\artifacts\\models\\20261214T075842Z_lightgbm.joblib"
+}

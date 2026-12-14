@@ -1,0 +1,33 @@
+﻿# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.env
+.venv
+env/
+venv/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Data artifacts (track the source dataset, ignore generated outputs)
+*.pkl
+*.joblib
+artifacts/*
+!artifacts/.gitkeep
+reports/*.csv
+reports/*.png
+.DS_Store
+
+.pytest_cache/
+.ruff_cache/
+data/1.rxt
+data/cleaned_used_cars_data.csv
+data/dataprep_used_cars_data.csv
+.env.*

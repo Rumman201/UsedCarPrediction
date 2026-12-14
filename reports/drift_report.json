@@ -1,0 +1,80 @@
+[
+  {
+    "column": "year",
+    "type": "numeric",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "kilometers_driven",
+    "type": "numeric",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "mileage",
+    "type": "numeric",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "engine",
+    "type": "numeric",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "power",
+    "type": "numeric",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "seats",
+    "type": "numeric",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "new_price",
+    "type": "numeric",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "price",
+    "type": "numeric",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "fuel_type",
+    "type": "categorical",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "transmission",
+    "type": "categorical",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "owner_type",
+    "type": "categorical",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "location",
+    "type": "categorical",
+    "drift": 0.0,
+    "drifted": false
+  },
+  {
+    "column": "car_make",
+    "type": "categorical",
+    "drift": 0.0,
+    "drifted": false
+  }
+]
