@@ -16,7 +16,9 @@ import pandas as pd
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
-from .config import MODEL_PATH
+from . import __version__
+from .config import MODEL_PATH, MODELS_DIR
+from .explain import explain_records
 from .predict import PricePredictor
 
 _predictor: PricePredictor | None = None
@@ -103,7 +105,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Used Car Price Prediction API",
     description="Predicts used-car prices (INR Lakhs) from vehicle attributes.",
-    version="1.0.0",
+    version=__version__,
     lifespan=lifespan,
 )
 
@@ -112,9 +114,14 @@ app = FastAPI(
 def health() -> dict:
     try:
         p = _get_predictor()
-        return {"status": "ok", "model": p.metadata.get("model_name", "unknown")}
+        return {
+            "status": "ok",
+            "model": p.metadata.get("model_name", "unknown"),
+            "version": __version__,
+            "artifact": p.metadata.get("versioned_path"),
+        }
     except Exception as exc:
-        return {"status": "degraded", "error": str(exc)}
+        return {"status": "degraded", "error": str(exc), "version": __version__}
 
 
 _counters = {"requests_total": 0, "predictions_total": 0, "csv_batches_total": 0}
@@ -191,6 +198,50 @@ def model_info() -> dict:
         return _get_predictor().metadata
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Model not available: {exc}") from exc
+
+
+class Explanation(BaseModel):
+    predicted_price_lakh: float
+    method: str
+    contributions: list[dict]
+
+
+@app.post("/explain", response_model=Explanation, dependencies=[Depends(require_api_key)])
+def explain(record: CarRecord) -> Explanation:
+    predictor = _predictor_or_503()
+    result = explain_records(predictor, [record.to_record()])[0]
+    _counters["predictions_total"] += 1
+    return Explanation(**result)
+
+
+class ActivateRequest(BaseModel):
+    path: str = Field(..., description="Artifact path inside the models directory, or 'latest'")
+
+
+@app.get("/models")
+def list_models() -> dict:
+    entries = []
+    for path in sorted(MODELS_DIR.glob("*.joblib")):
+        stat = path.stat()
+        entries.append({"path": str(path), "name": path.name, "size_bytes": stat.st_size})
+    active = _predictor.metadata.get("versioned_path") if _predictor else None
+    return {"models_dir": str(MODELS_DIR), "active": active, "models": entries}
+
+
+@app.post("/model/activate", dependencies=[Depends(require_api_key)])
+def activate_model(req: ActivateRequest) -> dict:
+    """Hot-swap the served artifact (rollback). Requires API key when one is configured."""
+    global _predictor
+    if req.path == "latest":
+        target = MODEL_PATH
+    else:
+        target = (MODELS_DIR / req.path).resolve() if not os.path.isabs(req.path) else None
+        if target is None or MODELS_DIR.resolve() not in target.parents:
+            raise HTTPException(status_code=400, detail="Path must be inside the models directory (or 'latest')")
+    if not target.exists():
+        raise HTTPException(status_code=404, detail=f"Artifact not found: {target}")
+    _predictor = PricePredictor(str(target))
+    return {"status": "activated", "model": _predictor.metadata.get("model_name"), "path": str(target)}
 
 
 def run() -> None:

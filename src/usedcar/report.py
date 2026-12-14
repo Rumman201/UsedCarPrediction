@@ -67,6 +67,49 @@ def drift_report(reference: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values("drift", ascending=False)
 
 
+KNOWN_FUELS = {"petrol", "diesel", "cng", "lpg", "electric"}
+# Columns of the *parsed* frame (Name has been split into car_make/car_model/...).
+REQUIRED_COLS = (
+    "car_name", "location", "year", "kilometers_driven", "fuel_type", "transmission",
+    "owner_type", "mileage", "engine", "power", "seats", "price",
+)
+
+
+def validate_frame(df: pd.DataFrame) -> pd.DataFrame:
+    """Data-quality gates on a parsed frame. Returns one row per check."""
+    checks: list[dict] = []
+
+    def add(name: str, passed: bool, detail: str) -> None:
+        checks.append({"check": name, "passed": bool(passed), "detail": detail})
+
+    missing_cols = [c for c in REQUIRED_COLS if c not in df.columns]
+    add("required_columns_present", not missing_cols,
+        "missing: " + ", ".join(missing_cols) if missing_cols else f"all {len(REQUIRED_COLS)} columns present")
+    if missing_cols:
+        return pd.DataFrame(checks)
+
+    price_missing = float(df["price"].isna().mean())
+    add("price_missing_share_lt_50pct", price_missing < 0.5, f"{price_missing:.1%} missing")
+    priced = df.dropna(subset=["price"])
+    add("prices_positive", bool((priced["price"] > 0).all()),
+        f"min price {priced['price'].min():.2f} Lakh")
+    year_ok = df["year"].between(1990, 2035)
+    add("year_in_range", bool(year_ok.mean() > 0.99), f"{year_ok.mean():.1%} within 1990–2035")
+    add("kilometers_non_negative", bool((df["kilometers_driven"] >= 0).all()),
+        f"min {df['kilometers_driven'].min()}")
+    for col in ("engine", "power", "mileage"):
+        add(f"{col}_non_negative", bool((df[col].dropna() >= 0).all()),
+            f"min {df[col].min()} (NaN share {df[col].isna().mean():.1%})")
+    fuels = df["fuel_type"].astype("string").str.lower()
+    known_share = float(fuels.isin(KNOWN_FUELS).mean())
+    add("fuel_types_known", known_share > 0.95, f"{known_share:.1%} in {sorted(KNOWN_FUELS)}")
+    seats_missing = float(df["seats"].isna().mean())
+    add("seats_missing_lt_20pct", seats_missing < 0.2, f"{seats_missing:.1%} missing")
+    add("no_exact_duplicate_rows_beyond_1pct",
+        float(df.duplicated().mean()) < 0.01, f"{df.duplicated().mean():.2%} duplicated")
+    return pd.DataFrame(checks)
+
+
 def eda_markdown(df: pd.DataFrame) -> str:
     priced = df.dropna(subset=["price"]) if "price" in df.columns else df
     lines = [
@@ -103,11 +146,22 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="EDA summary or drift report for used-car data.")
     parser.add_argument("--reference", default=str(RAW_CSV), help="Reference (training) CSV")
     parser.add_argument("--new", default=None, help="New CSV to check for drift (enables drift mode)")
+    parser.add_argument("--validate", action="store_true", help="Run data-quality gates instead of EDA")
+    parser.add_argument("--strict", action="store_true", help="Exit non-zero when validation/drift fails")
     parser.add_argument("--out", default=None, help="Output markdown path")
     args = parser.parse_args(argv)
 
     ensure_dirs()
     reference = parse_raw(pd.read_csv(args.reference))
+
+    if args.validate:
+        table = validate_frame(reference)
+        print(table.to_string(index=False))
+        failed = int((~table["passed"]).sum())
+        print(f"\n{len(table) - failed}/{len(table)} checks passed")
+        if args.strict and failed:
+            raise SystemExit(1)
+        return
 
     if args.new:
         new = parse_raw(pd.read_csv(args.new))
@@ -128,6 +182,8 @@ def main(argv: list[str] | None = None) -> None:
         )
         print(md)
         print(f"Wrote {out_path}")
+        if args.strict and len(flagged):
+            raise SystemExit(1)
     else:
         out_path = Path(args.out) if args.out else REPORTS_DIR / "eda_report.md"
         md = eda_markdown(reference)

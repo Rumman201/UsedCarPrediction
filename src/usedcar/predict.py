@@ -121,19 +121,36 @@ class PricePredictor:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Predict used-car prices from JSON records.")
+    parser = argparse.ArgumentParser(description="Predict used-car prices from JSON records or a CSV file.")
     parser.add_argument("--model", default=str(MODEL_PATH))
-    parser.add_argument("--input", required=True, help="JSON file: one record or a list of records")
-    parser.add_argument("--output", default=None, help="Where to write predictions JSON (default: stdout)")
+    parser.add_argument("--input", default=None, help="JSON file: one record or a list of records")
+    parser.add_argument("--csv", default=None, help="CSV file in raw or record format (batch scoring)")
+    parser.add_argument("--output", default=None, help="Where to write output (default: stdout)")
     args = parser.parse_args(argv)
+    if bool(args.input) == bool(args.csv):
+        parser.error("Provide exactly one of --input (JSON) or --csv.")
+
+    predictor = PricePredictor(args.model)
+
+    if args.csv:
+        df = pd.read_csv(args.csv)
+        items = predictor.predict_dataframe(df)
+        out = df.copy()
+        out["predicted_price_lakh"] = [i["predicted_price_lakh"] for i in items]
+        out["lower_80_lakh"] = [i["lower_80_lakh"] for i in items]
+        out["upper_80_lakh"] = [i["upper_80_lakh"] for i in items]
+        if args.output:
+            out.to_csv(args.output, index=False)
+            print(f"Wrote {len(out)} predictions -> {args.output}")
+        else:
+            print(out[["predicted_price_lakh", "lower_80_lakh", "upper_80_lakh"]].head(20).to_string(index=False))
+        return
 
     with open(args.input, encoding="utf-8") as fh:
         payload = json.load(fh)
     records = payload if isinstance(payload, list) else [payload]
-
-    predictor = PricePredictor(args.model)
-    prices = predictor.predict_records(records)
-    result = [{"input": r, "predicted_price_lakh": p} for r, p in zip(records, prices)]
+    items = predictor.predict_records_with_interval(records)
+    result = [{"input": r, **item} for r, item in zip(records, items)]
     text = json.dumps(result, indent=2, default=str)
     if args.output:
         Path(args.output).write_text(text, encoding="utf-8")

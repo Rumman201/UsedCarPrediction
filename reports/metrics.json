@@ -38,7 +38,7 @@
     {
       "model": "extra_trees",
       "MAE_lakh": 1.2377716792980513,
-      "RMSE_lakh": 3.659120809431025,
+      "RMSE_lakh": 3.6591208094310246,
       "MAPE_pct": 12.673013690250976,
       "R2": 0.8934444497974288
     },
@@ -51,10 +51,10 @@
     },
     {
       "model": "random_forest",
-      "MAE_lakh": 1.3391435380105896,
+      "MAE_lakh": 1.3391435380105894,
       "RMSE_lakh": 4.01915966831652,
       "MAPE_pct": 13.239693496419344,
-      "R2": 0.8714437787256046
+      "R2": 0.8714437787256047
     },
     {
       "model": "ridge",
@@ -139,6 +139,141 @@
   },
   "conformal_q80_log": 0.17480244443493403,
   "interval_level": 0.8,
+  "holdout_coverage_80": 0.8081395348837209,
+  "feature_medians": {
+    "new_price_missing": 1.0,
+    "kilometers_driven_log": 10.87806606028079,
+    "mileage_log": 2.9528247725427144,
+    "engine_log": 7.309212365692763,
+    "power_log": 4.550714000192032,
+    "seats": 5.0,
+    "new_price_log": 2.5392369943330477,
+    "car_age": 6.0,
+    "km_per_year_log": 8.869108965302775,
+    "owner_num": 1.0,
+    "km_per_owner_log": 10.714439990727769,
+    "car_age_sq": 36.0,
+    "engine_per_seat": 292.2,
+    "is_luxury_brand": 0.0,
+    "is_electric": 0.0,
+    "power_per_engine_litre": 67.17434869739479,
+    "is_automatic": 0.0,
+    "is_cng_or_lpg": 0.0,
+    "te_car_name": 1.6303788983293972,
+    "te_car_make": 1.5845171098348232,
+    "te_location": 1.8646674891700687,
+    "freq_car_model": 0.013791957460950481,
+    "freq_car_make": 0.0682951146560319,
+    "freq_location": 0.10335659687603856,
+    "car_make=AUDI": 0.0,
+    "car_make=BMW": 0.0,
+    "car_make=CHEVROLET": 0.0,
+    "car_make=DATSUN": 0.0,
+    "car_make=FIAT": 0.0,
+    "car_make=FORD": 0.0,
+    "car_make=HONDA": 0.0,
+    "car_make=HYUNDAI": 0.0,
+    "car_make=JAGUAR": 0.0,
+    "car_make=JEEP": 0.0,
+    "car_make=LAND": 0.0,
+    "car_make=MAHINDRA": 0.0,
+    "car_make=MARUTI": 0.0,
+    "car_make=MERCEDES-BENZ": 0.0,
+    "car_make=MINI": 0.0,
+    "car_make=MITSUBISHI": 0.0,
+    "car_make=NISSAN": 0.0,
+    "car_make=PORSCHE": 0.0,
+    "car_make=RENAULT": 0.0,
+    "car_make=SKODA": 0.0,
+    "car_make=TATA": 0.0,
+    "car_make=TOYOTA": 0.0,
+    "car_make=VOLKSWAGEN": 0.0,
+    "car_make=VOLVO": 0.0,
+    "fuel_type=CNG": 0.0,
+    "fuel_type=Diesel": 1.0,
+    "fuel_type=LPG": 0.0,
+    "fuel_type=Petrol": 0.0,
+    "transmission=Automatic": 0.0,
+    "transmission=Manual": 1.0,
+    "owner_type=First": 1.0,
+    "owner_type=Fourth & Above": 0.0,
+    "owner_type=Second": 0.0,
+    "owner_type=Third": 0.0,
+    "region=East": 0.0,
+    "region=North": 0.0,
+    "region=South": 0.0,
+    "region=West": 0.0,
+    "mileage_unit=km/kg": 0.0,
+    "mileage_unit=kmpl": 1.0,
+    "location=Ahmedabad": 0.0,
+    "location=Bangalore": 0.0,
+    "location=Chennai": 0.0,
+    "location=Coimbatore": 0.0,
+    "location=Delhi": 0.0,
+    "location=Hyderabad": 0.0,
+    "location=Jaipur": 0.0,
+    "location=Kochi": 0.0,
+    "location=Kolkata": 0.0,
+    "location=Mumbai": 0.0,
+    "location=Pune": 0.0
+  },
+  "validation_checks": [
+    {
+      "check": "required_columns_present",
+      "passed": true,
+      "detail": "all 12 columns present"
+    },
+    {
+      "check": "price_missing_share_lt_50pct",
+      "passed": true,
+      "detail": "0.0% missing"
+    },
+    {
+      "check": "prices_positive",
+      "passed": true,
+      "detail": "min price 0.44 Lakh"
+    },
+    {
+      "check": "year_in_range",
+      "passed": true,
+      "detail": "100.0% within 1990\u20132035"
+    },
+    {
+      "check": "kilometers_non_negative",
+      "passed": true,
+      "detail": "min 171"
+    },
+    {
+      "check": "engine_non_negative",
+      "passed": true,
+      "detail": "min 72.0 (NaN share 0.6%)"
+    },
+    {
+      "check": "power_non_negative",
+      "passed": true,
+      "detail": "min 34.2 (NaN share 2.4%)"
+    },
+    {
+      "check": "mileage_non_negative",
+      "passed": true,
+      "detail": "min 6.4 (NaN share 1.2%)"
+    },
+    {
+      "check": "fuel_types_known",
+      "passed": true,
+      "detail": "100.0% in ['cng', 'diesel', 'electric', 'lpg', 'petrol']"
+    },
+    {
+      "check": "seats_missing_lt_20pct",
+      "passed": true,
+      "detail": "0.7% missing"
+    },
+    {
+      "check": "no_exact_duplicate_rows_beyond_1pct",
+      "passed": true,
+      "detail": "0.00% duplicated"
+    }
+  ],
   "oof_metrics": {
     "MAE_lakh": 1.1621129991393004,
     "RMSE_lakh": 3.6357230647845773,
@@ -146,7 +281,7 @@
     "R2": 0.8943869553102483
   },
   "n_rows": 6018,
-  "trained_at": "2026-12-14T07:58:42.488283+00:00",
-  "package_version": "1.1.0",
-  "versioned_path": "H:\\Projects\\UsedCarPrediction\\artifacts\\models\\20261214T075842Z_lightgbm.joblib"
+  "trained_at": "2026-12-14T13:10:17.829560+00:00",
+  "package_version": "1.2.0",
+  "versioned_path": "H:\\Projects\\UsedCarPrediction\\artifacts\\models\\20261214T131017Z_lightgbm.joblib"
 }

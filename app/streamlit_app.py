@@ -14,6 +14,7 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from usedcar.config import RAW_CSV
+from usedcar.explain import explain_one
 from usedcar.predict import PricePredictor
 
 st.set_page_config(page_title="Used Car Price Predictor", page_icon="🚗", layout="wide")
@@ -80,6 +81,19 @@ def predict_tab() -> None:
                     f"80% prediction interval: **₹{item['lower_80_lakh']:.2f}L – "
                     f"₹{item['upper_80_lakh']:.2f}L** (conformal, out-of-fold calibrated)"
                 )
+            with st.expander("Why this price? (feature contributions, log-price units)"):
+                try:
+                    explanation = explain_one(predictor, record, top_k=8)
+                    contrib = pd.DataFrame(explanation["contributions"]).set_index("feature")[
+                        "contribution_log"
+                    ]
+                    st.bar_chart(contrib, horizontal=True)
+                    st.caption(
+                        f"Method: {explanation['method']}. "
+                        "Positive = pushes price up vs a typical car, negative = pushes down."
+                    )
+                except Exception as exc:
+                    st.caption(f"Explanation unavailable: {exc}")
             st.divider()
             st.subheader("What-if sensitivity")
             c1, c2 = st.columns(2)

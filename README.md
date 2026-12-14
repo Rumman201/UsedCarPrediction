@@ -24,8 +24,8 @@ Run `uv run usedcar-train` for the full model comparison and tuning. The generat
 5-fold cross-validation on the training split (out-of-fold predictions, INR Lakhs).
 The top-2 CV candidates are tuned and the winner refit on all data; predictions ship
 with split-conformal 80% intervals (calibrated on out-of-fold residuals, log-space
-q = 0.175 → roughly ×[0.84, 1.19]). Final hold-out (20% never seen in
-training/tuning): **MAE ₹1.12L · RMSE ₹3.18L · MAPE 14.2% · R² 0.918**.
+q = 0.175 → roughly ×[0.84, 1.19]; empirical hold-out coverage 80.8%). Final hold-out
+(20% never seen in training/tuning): **MAE ₹1.12L · RMSE ₹3.18L · MAPE 14.2% · R² 0.918**.
 
 | Model | CV MAE | CV MAPE | CV R² |
 |---|---|---|---|
@@ -60,10 +60,15 @@ src/usedcar/
                  artifact (artifacts/models/<ts>_<model>.joblib) + registry
                  (artifacts/registry.jsonl) + reports/
   predict.py     PricePredictor (point + conformal interval, CSV frames) + CLI
-  report.py      usedcar-report: EDA summary + drift check (PSI/TVD vs reference)
-  api.py         FastAPI: GET /health, /metrics, /model-info; POST /predict,
-                 /predict/batch, /predict/csv. Optional X-API-Key auth via
-                 USED_CAR_API_KEY. Responses include 80% intervals.
+  report.py      usedcar-report: EDA summary, drift check (PSI/TVD), and
+                 --validate data-quality gates (11 checks, --strict exit codes)
+  explain.py     SHAP TreeExplainer explanations (+ median-ablation fallback
+                 for non-tree/stack models), contributions in log-price units
+  api.py         FastAPI: GET /health, /metrics, /model-info, /models;
+                 POST /predict, /predict/batch, /predict/csv, /explain,
+                 /model/activate (hot-swap/rollback). Optional X-API-Key auth
+                 via USED_CAR_API_KEY. Responses include 80% intervals.
+  train.py also writes reports/model_card.md and runs validation gates first.
 app/streamlit_app.py             tabs: Predict (+interval, what-if sensitivity
                                  charts), Batch CSV upload, Model info
 tests/                           data parsing, leakage, models, API, drift, intervals
@@ -85,9 +90,15 @@ legacy/                          original notebook scripts (archived; they
 5. **Serving parity** — API/CLI/UI all funnel through the same `parse_raw`,
    so inference can never drift from training. Identical batch records are
    preserved at inference (deduplication is training-only).
-6. **Engineering** — `pyproject.toml` + uv lockfile, Ruff, pytest,
-   GitHub Actions CI, Dockerfile/docker-compose, metrics + feature-importance
-   reports in `reports/`.
+6. **Engineering** — `pyproject.toml` + uv lockfile, Ruff, pytest (27 tests,
+   73% coverage), GitHub Actions CI (lint + coverage + smoke-train + Docker
+   build), Dockerfile/docker-compose, metrics + feature-importance reports.
+
+**v1.2 additions:** SHAP explanations (`POST /explain`, UI "Why this price?"),
+data-validation gates in training and `usedcar-report --validate`, hold-out
+conformal coverage (80.8% vs 80% target) + auto-generated model card,
+model registry listing/hot-swap rollback (`/models`, `/model/activate`),
+CSV batch CLI (`usedcar-predict --csv`), stacking ensemble in the zoo.
 
 ## API example
 
